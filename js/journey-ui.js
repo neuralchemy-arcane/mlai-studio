@@ -6,7 +6,7 @@
   const $ = s => document.querySelector(s);
   const J = D.journey;
   const st = () => D.app.store;
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const days = d => Math.ceil((new Date(d) - new Date(today())) / 86400000);
 
   /* ---------- phase banner ---------- */

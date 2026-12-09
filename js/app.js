@@ -134,6 +134,10 @@
       });
       store.set("mistakes", deck);
       updateMistakeCount();
+      if (window.MLAI.srs) {
+        detail.forEach(d => MLAI.srs.record(d.full, d.ok, meta.id));
+        MLAI.srs.recordActivity(detail.length, correct, 0);
+      }
       onDone(frac, detail);
       marker(container, questions, meta, frac, detail, () => runQuiz(container, questions, meta, onDone));
     }
@@ -190,7 +194,11 @@
     html += '<div class="note-cta"><button class="btn" id="go-arena">Open the 3D arena</button> <button class="btn ghost" id="go-practice">Take the graded check</button></div>';
     const cas = (D.coding || []).filter(c => c.lesson === id);
     if (cas.length) html += '<div class="note-cta">' + cas.map(c => '<button class="btn ghost" data-ca="' + c.id + '">Coding assignment ' + c.id + ': ' + c.title + ' &rarr;</button>').join(" ") + "</div>";
+    html += '<div class="note-sec"><h5>Your notes</h5><textarea id="lesson-notes" class="lesson-notes" rows="4" placeholder="Private notes for this lesson: derivations to redo, questions for the lecturer, connections to your project. Saved automatically."></textarea></div>';
     learn.innerHTML = html;
+    const notesEl = learn.querySelector("#lesson-notes");
+    notesEl.value = store.get("notes", {})[id] || "";
+    notesEl.addEventListener("input", () => { const n = store.get("notes", {}); n[id] = notesEl.value; store.set("notes", n); });
     learn.querySelector("#go-arena").addEventListener("click", () => setTab("arena"));
     learn.querySelector("#go-practice").addEventListener("click", () => setTab("practice"));
     learn.querySelectorAll("[data-ca]").forEach(b => b.addEventListener("click", () => document.dispatchEvent(new CustomEvent("mlai:open-coding", { detail: b.dataset.ca }))));
