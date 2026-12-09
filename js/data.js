@@ -225,3 +225,52 @@ MLAI.textbooks = [
   { module: "AI and the Brain (reference)", title: "Theoretical Neuroscience", authors: "Dayan & Abbott",
     local: null, free: false, url: "https://mitpress.mit.edu/9780262041997/theoretical-neuroscience/", note: "Paywalled; library/link only." }
 ];
+
+/* Two-year journey: 2027 coursework (120 cr) + 2028 research project (60 cr).
+   Part-time split agreed with the coordinator; research dates are planning targets
+   anchored to the framework's mid-November submission window. */
+MLAI.journey = {
+  hoursBudget: "60 cr ~ 600 notional hours ~ 15 h/week over 40 weeks",
+  phases: [
+    { id: "prestudy", label: "Pre-study", start: "2026-12-01", end: "2027-01-17",
+      focus: "Work MML Ch2-12 with coding labs CA1-CA5 and the ML Foundations track before the block starts. Target: pass every MML lesson check." },
+    { id: "mml", label: "MML block", start: "2027-01-18", end: "2027-02-05",
+      focus: "Quiz-dominated (5 x 14%). Sit each practice quiz at full weight two days before the real one; protect the assignment deadlines." },
+    { id: "pmr", label: "PMR block", start: "2027-02-22", end: "2027-03-05",
+      focus: "Graphical models and inference. Finish the graph lesson and CT3/CT6; EL5 (HMMs) is the coding warm-up." },
+    { id: "fodl", label: "Foundations of DL block", start: "2027-03-01", end: "2027-03-19",
+      focus: "Overlaps PMR - plan evenings carefully. CT4/CT5 and ML4-ML5 (backprop) carry the theory." },
+    { id: "electives1", label: "Elective blocks I", start: "2027-03-29", end: "2027-05-14",
+      focus: "DGM, Brain, CV, MC, NLP run in short blocks. Use the elective planner below to lock your six; do the matching EL labs in advance." },
+    { id: "electives2", label: "Elective blocks II", start: "2027-06-07", end: "2027-06-18",
+      focus: "Advanced PM and RL. CT6/CT8 are the theory checks; EL3/EL4 the coding labs." },
+    { id: "amls", label: "Applied ML at Scale block", start: "2027-07-19", end: "2027-08-13",
+      focus: "A/B testing, ranking, recommenders. ML8 (anomaly detection + collaborative filtering) maps directly." },
+    { id: "scoping", label: "Project scoping", start: "2027-08-16", end: "2028-02-10",
+      focus: "Between blocks: identify supervisor and topic, read 10-15 anchor papers, sketch the research question. Use the worksheet below." },
+    { id: "research", label: "Research project (60 cr)", start: "2028-02-11", end: "2028-11-17",
+      focus: "Execute the milestone plan below. ~15 h/week: protect experiment blocks and a weekly writing block." },
+    { id: "defence", label: "Submission and oral", start: "2028-11-18", end: "2028-12-15",
+      focus: "Final revisions, submission, then prepare the conference-style oral presentation." }
+  ],
+  milestones: [
+    { id: "M1", label: "Supervisor and topic confirmed", date: "2028-02-11", detail: "Agree scope, meeting cadence (fortnightly minimum) and expectations in writing." },
+    { id: "M2", label: "Literature review complete", date: "2028-03-24", detail: "30-50 papers logged in the tracker; gap statement written; anchor papers identified." },
+    { id: "M3", label: "Proposal submitted", date: "2028-04-28", detail: "Question, gap, method, evaluation protocol, timeline, risks. One page of contributions." },
+    { id: "M4", label: "Ethics / data access cleared", date: "2028-05-12", detail: "Screen whether human data or licensed datasets need clearance; start early - it gates experiments." },
+    { id: "M5", label: "Baselines reproduced, protocol frozen", date: "2028-06-23", detail: "Strong baselines running; metric, splits and seeds pre-declared and logged." },
+    { id: "M6", label: "Main experiments and ablations done", date: "2028-08-25", detail: "Multiple seeds, variance reported, one-change-at-a-time ablations." },
+    { id: "M7", label: "Analysis and results chapter draft", date: "2028-09-22", detail: "Figures finalised; claims matched to evidence; limitations written honestly." },
+    { id: "M8", label: "Full draft to supervisor", date: "2028-10-20", detail: "Complete thesis draft, not fragments. Allow two revision rounds." },
+    { id: "M9", label: "Final submission", date: "2028-11-17", detail: "Target the framework's 15-19 November window; format check a week early." },
+    { id: "M10", label: "Oral presentation / defence", date: "2028-12-08", detail: "Conference-style talk: question, method, evidence, limitations. Rehearse twice." }
+  ],
+  thesis: [
+    { id: "intro", name: "Introduction", guide: "Question, gap, contributions, roadmap. 3-4k words." },
+    { id: "background", name: "Background and literature", guide: "Only what the method needs; position against the gap. 5-7k words." },
+    { id: "method", name: "Method", guide: "Precise enough to reimplement: model, objective, training, complexity. 4-6k words." },
+    { id: "experiments", name: "Experiments and results", guide: "Protocol, baselines, ablations, seeds, variance, figures. 5-7k words." },
+    { id: "discussion", name: "Discussion and limitations", guide: "What the evidence supports, what it does not, threats to validity. 2-3k words." },
+    { id: "conclusion", name: "Conclusion and future work", guide: "Contributions restated, concrete next steps. 1-2k words." }
+  ]
+};

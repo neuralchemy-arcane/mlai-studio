@@ -115,7 +115,7 @@
         b.addEventListener("click", () => {
           if (answered) return; answered = true;
           const ok = k === q.a; if (ok) correct++;
-          detail.push({ q: q.q, ok, picked: o, right: q.o[q.a], e: q.e });
+          detail.push({ q: q.q, ok, picked: o, right: q.o[q.a], e: q.e, full: q });
           opts.querySelectorAll(".opt").forEach((el, j) => { el.classList.add(j === q.a ? "right" : (j === k ? "wrong" : "dim")); el.disabled = true; });
           container.querySelector(".q-feed").innerHTML = '<b class="' + (ok ? "good" : "bad") + '">' + (ok ? "Correct." : "Incorrect.") + "</b> " + q.e;
           container.querySelector("#q-next").disabled = false;
@@ -126,6 +126,14 @@
     }
     function finish() {
       const frac = correct / questions.length;
+      const deck = store.get("mistakes", []);
+      detail.forEach(d => {
+        const ix = deck.findIndex(m => m.q === d.q);
+        if (!d.ok && ix < 0 && deck.length < 120) deck.push(d.full);
+        if (d.ok && ix >= 0) deck.splice(ix, 1);
+      });
+      store.set("mistakes", deck);
+      updateMistakeCount();
       onDone(frac, detail);
       marker(container, questions, meta, frac, detail, () => runQuiz(container, questions, meta, onDone));
     }
@@ -255,6 +263,20 @@
       tr.querySelector(".tr-title").textContent = a.title;
       cb.appendChild(tr);
     });
+    const ctg = store.get("ctgrades", {}), cts = D.classTests || [];
+    const ctPassed = cts.filter(t => (ctg[t.id] || {}).best >= PASS).length;
+    $("#tr-ct").textContent = ctPassed + "/" + cts.length;
+    const ctb = $("#tr-ct-table"); ctb.innerHTML = "";
+    cts.forEach(t => {
+      const g = ctg[t.id];
+      const tr = document.createElement("div"); tr.className = "tr-row";
+      tr.innerHTML = '<span class="mono tr-id">' + t.id + '</span><span class="tr-title"></span><span class="mono tr-grade ' + (g ? (g.best >= MASTERY ? "good" : g.best >= PASS ? "mid" : "bad") : "") + '">' + (g ? Math.round(g.best * 100) + "%" : "--") + '</span><span class="mono tr-att">' + (g ? g.attempts + " att" : "") + '</span><span class="tr-status">' + (g ? (g.best >= MASTERY ? "MASTERED" : g.best >= PASS ? "PASSED" : "RETRY") : "NOT STARTED") + "</span>";
+      tr.querySelector(".tr-title").textContent = t.title;
+      ctb.appendChild(tr);
+    });
+    const ms = store.get("milestones", {});
+    const msDone = (D.journey ? D.journey.milestones : []).filter(m => ms[m.id]).length;
+    $("#tr-research").textContent = msDone + "/" + (D.journey ? D.journey.milestones.length : 0);
     const cert = $("#certificate");
     if (mark >= 50 && passed === D.lessons.length) {
       cert.style.display = "";
@@ -270,13 +292,19 @@
     let mark = 0; [...D.quizzes, ...D.assignments].forEach(a => { if (sc[a.id] != null) mark += sc[a.id] * a.weight; });
     const cg = store.get("cgrades", {}), coding = D.coding || [];
     const cPassed = coding.filter(a => (cg[a.id] || {}).best >= PASS).length;
-    const ready = Math.round((passed / D.lessons.length) * 40 + (mark / 100) * 25 + (labs.length / Object.keys(D.labDefs).length) * 15 + (coding.length ? cPassed / coding.length : 0) * 20);
+    const ctg = store.get("ctgrades", {}), cts = D.classTests || [];
+    const ctPassed = cts.filter(t => (ctg[t.id] || {}).best >= PASS).length;
+    const ms = store.get("milestones", {});
+    const msDone = (D.journey ? D.journey.milestones : []).filter(m => ms[m.id]).length;
+    const ready = Math.round((passed / D.lessons.length) * 30 + (mark / 100) * 20 + (labs.length / Object.keys(D.labDefs).length) * 10 + (coding.length ? cPassed / coding.length : 0) * 20 + (cts.length ? ctPassed / cts.length : 0) * 15 + (D.journey ? msDone / D.journey.milestones.length : 0) * 5);
     $("#prog-ready").textContent = ready + "%";
     $("#prog-ready-bar").style.width = ready + "%";
     $("#prog-mark").textContent = mark.toFixed(1);
     $("#prog-lessons").textContent = passed + "/" + D.lessons.length;
     $("#prog-labs").textContent = labs.length + "/" + Object.keys(D.labDefs).length;
     $("#prog-coding").textContent = cPassed + "/" + coding.length;
+    $("#prog-ct").textContent = ctPassed + "/" + cts.length;
+    $("#prog-research").textContent = msDone + "/" + (D.journey ? D.journey.milestones.length : 0);
   }
   function renderTimeline() {
     const now = new Date();
@@ -347,6 +375,16 @@
     });
   }
 
+  function updateMistakeCount() {
+    const b = $("#review-mistakes"); if (!b) return;
+    const n = store.get("mistakes", []).length;
+    b.textContent = n ? "Review " + n + " mistake" + (n === 1 ? "" : "s") : "Review mistakes (none yet)";
+    b.disabled = !n;
+  }
+
+  /* Shared API for the class-test and journey UIs. */
+  window.MLAI.app = { runQuiz, store, PASS, MASTERY, refresh() { renderSyllabus(); renderTranscript(); updateProgress(); updateMistakeCount(); } };
+
   /* ================= boot ================= */
   addEventListener("DOMContentLoaded", () => {
     renderSyllabus(); renderTimeline(); renderModules(); renderLabsGrid(); renderResources(); renderTranscript(); updateProgress();
@@ -355,7 +393,33 @@
     $$("[data-nav]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }));
     $("#continue-btn").addEventListener("click", () => { openLesson(store.get("current", D.lessons[0].id)); $("#course").scrollIntoView({ behavior: "smooth" }); });
     $("#print-transcript").addEventListener("click", () => window.print());
-    document.addEventListener("mlai:grades-changed", () => { renderTranscript(); updateProgress(); });
+    document.addEventListener("mlai:grades-changed", () => { renderTranscript(); updateProgress(); updateMistakeCount(); });
+    updateMistakeCount();
+    $("#review-mistakes").addEventListener("click", () => {
+      const deck = store.get("mistakes", []);
+      if (!deck.length) return;
+      $("#transcript").scrollIntoView({ behavior: "smooth" });
+      runQuiz($("#sum-stage"), deck.slice(), { id: "REVIEW", kind: "quiz", title: "Mistake review" }, () => { renderTranscript(); updateProgress(); updateMistakeCount(); });
+    });
+    $("#export-progress").addEventListener("click", () => {
+      const data = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("mlai_")) data[k] = localStorage.getItem(k); }
+      const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), data }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = "mlai-progress-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+    $("#import-progress").addEventListener("click", () => $("#import-file").click());
+    $("#import-file").addEventListener("change", async () => {
+      const f = $("#import-file").files[0]; if (!f) return;
+      try {
+        const obj = JSON.parse(await f.text());
+        const data = obj.data || obj;
+        Object.keys(data).forEach(k => { if (k.startsWith("mlai_")) localStorage.setItem(k, typeof data[k] === "string" ? data[k] : JSON.stringify(data[k])); });
+        location.reload();
+      } catch (e) { alert("Import failed: " + e.message); }
+      $("#import-file").value = "";
+    });
     openLesson(store.get("current", D.lessons[0].id));
     try { initHero(); } catch (e) { document.body.classList.add("no-webgl"); }
   });

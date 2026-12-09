@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MLAI 2027 - Interactive MSc Learning Studio</title>
-<meta name="description" content="Coursera-style interactive 3D course for the Stellenbosch MSc Machine Learning and Artificial Intelligence, 2027: lecture notes, immersive arenas, graded checks, 18 automarked coding assignments with in-browser Python execution, and a full marker.">
+<title>MLAI 2027-2028 - Interactive MSc Learning Studio</title>
+<meta name="description" content="Two-year interactive course for the Stellenbosch MSc Machine Learning and Artificial Intelligence: 22 lessons with 3D arenas, 8 master's-level class tests, 18 automarked coding assignments with in-browser Python, and a full 2028 research-project planner.">
 <style>
 :root{
   --bg:#05070d; --bg2:#0a0f1a; --panel:rgba(16,24,38,.72); --line:rgba(94,234,212,.16);
@@ -175,7 +175,36 @@ footer{padding:36px 0 60px;color:var(--mut);font-size:13px;border-top:1px solid 
 pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;color:var(--mut);white-space:pre-wrap;max-height:300px;overflow:auto}
 .mk-pts{font-size:11px;color:var(--mut);min-width:44px;text-align:right}
 #tr-coding-wrap{margin-top:18px}
-@media(max-width:900px){.course{grid-template-columns:1fr}#syllabus{position:static;max-height:260px}.lab-body{grid-template-columns:1fr}.lab-canvas-wrap{height:300px}.lab-controls{max-height:200px}.coding-grid{grid-template-columns:1fr}#coding-side{position:static;max-height:340px}}
+/* class tests + journey */
+#ct-side{position:sticky;top:76px;max-height:calc(100vh - 100px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.phase-card{background:linear-gradient(135deg,rgba(250,204,21,.08),rgba(34,211,238,.06));border:1px solid rgba(250,204,21,.3);border-radius:14px;padding:18px;margin-bottom:16px}
+.phase-card h4{margin:8px 0 4px;font-size:20px}
+.phase-dates{color:var(--mut);font-size:12px;margin:0 0 8px}
+.phase-focus{margin:0;font-size:14.5px}
+.el-row{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13.5px;color:var(--tx);cursor:pointer}
+.el-row input{accent-color:var(--cy)}
+#elective-status{margin-top:10px;font-size:13px}
+.ms-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid rgba(94,234,212,.08)}
+.ms-row input[type=checkbox]{margin-top:4px;accent-color:var(--gr)}
+.ms-row select{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px;font-size:12px}
+.ms-row.done .ms-title{color:var(--gr)}
+.ms-body{flex:1}
+.ms-title{margin:0 0 2px;font-size:14px;font-weight:600}
+.ms-date{margin:0 0 2px;font-size:11.5px}
+.ms-detail{margin:0;font-size:12.5px}
+.ws-field{display:block;margin:8px 0}
+.ws-field span{display:block;font-size:11.5px;color:var(--mut);letter-spacing:.04em;margin-bottom:3px}
+.ws-field textarea{width:100%;background:rgba(5,8,15,.8);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;resize:vertical}
+.lit-form{display:grid;gap:6px;margin:10px 0}
+.lit-form input,.lit-form select{background:rgba(5,8,15,.8);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:12.5px}
+.lit-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(94,234,212,.08)}
+.lit-body{flex:1}
+.lit-title{margin:0 0 2px;font-size:13.5px}
+.lit-meta,.lit-notes{margin:0;font-size:11.5px}
+#rlog-text{width:100%;background:rgba(5,8,15,.8);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;resize:vertical;margin-top:10px}
+#tr-ct-wrap{margin-top:18px}
+.progress-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:900px){.course{grid-template-columns:1fr}#syllabus{position:static;max-height:260px}.lab-body{grid-template-columns:1fr}.lab-canvas-wrap{height:300px}.lab-controls{max-height:200px}.coding-grid{grid-template-columns:1fr}#coding-side{position:static;max-height:340px}#ct-side{position:static;max-height:300px}}
 @media print{nav,#hero-canvas,.tabs,.player-nav,#sum-launch,footer,.note-cta{display:none!important}body{background:#fff;color:#000}.card,.player,#syllabus{background:#fff;border-color:#ccc;color:#000}}
 </style>
 </head>
@@ -185,6 +214,8 @@ pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius
   <span class="brand">MLAI&nbsp;STUDIO</span>
   <a data-nav href="#course">Course</a>
   <a data-nav href="#coding">Coding</a>
+  <a data-nav href="#classtests">Class Tests</a>
+  <a data-nav href="#journey">Journey</a>
   <a data-nav href="#timeline">Timeline</a>
   <a data-nav href="#modules">Modules</a>
   <a data-nav href="#labs">3D Labs</a>
@@ -196,13 +227,15 @@ pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius
 
 <header class="hero"><div class="wrap">
   <h1>Master the mathematics.<br><em>Learn it in three dimensions.</em></h1>
-  <p class="lede">A complete interactive course for the Stellenbosch MSc in Machine Learning and Artificial Intelligence. Every lesson pairs authored lecture notes with an immersive 3D arena and a graded check. A marker records every attempt and composes your transcript.</p>
+  <p class="lede">A complete interactive course for the Stellenbosch MSc in Machine Learning and Artificial Intelligence, spanning the full two-year journey: 2027 coursework and the 2028 research project. Lessons pair authored notes with 3D arenas and graded checks; master's-level class tests and 18 automarked coding assignments build depth; a research planner carries you from supervisor to submission.</p>
   <div class="kpis">
     <div class="kpi"><b id="prog-ready">0%</b><s>readiness</s></div>
     <div class="kpi"><b id="prog-lessons">0/17</b><s>lessons passed</s></div>
     <div class="kpi"><b id="prog-mark">0</b><s>practice MML mark</s></div>
     <div class="kpi"><b id="prog-labs">0/15</b><s>arenas explored</s></div>
     <div class="kpi"><b id="prog-coding">0/18</b><s>coding assignments passed</s></div>
+    <div class="kpi"><b id="prog-ct">0/8</b><s>class tests passed</s></div>
+    <div class="kpi"><b id="prog-research">0/10</b><s>research milestones</s></div>
   </div>
   <div class="bar" style="height:10px;max-width:520px;margin-bottom:20px"><i id="prog-ready-bar" style="width:0%"></i></div>
   <button class="btn" id="continue-btn">Continue learning</button>
@@ -257,8 +290,65 @@ pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius
   </div>
 </div></section>
 
+<section id="classtests"><div class="wrap">
+  <h2><span class="n">03</span>Master's-level class tests</h2>
+  <p class="sub">Eight rigorous class tests across the programme's theory spine: advanced linear algebra and matrix calculus, convex duality and KKT, probability/statistics/information, statistical learning theory, deep learning theory, graphical models and inference, deep generative models, RL and Monte Carlo theory. Study notes first, then a graded test with fully worked explanations. Pass 60%, mastery 80%; every mistake joins the review deck in the transcript.</p>
+  <div class="coding-grid">
+    <aside id="ct-side"><div id="ct-list"></div></aside>
+    <div class="player">
+      <div class="player-head"><h3 id="ct-title"></h3><div class="meta" id="ct-meta"></div></div>
+      <div class="tabs">
+        <button class="tab active" data-ttab="notes">Study notes</button>
+        <button class="tab" data-ttab="test">Class test</button>
+      </div>
+      <div id="pane-ct-notes"></div>
+      <div id="pane-ct-test" style="display:none"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="journey"><div class="wrap">
+  <h2><span class="n">04</span>Two-year journey: 2027 coursework, 2028 research</h2>
+  <p class="sub">The full 180-credit arc: four core modules and six electives in 2027, then the 60-credit research project through 2028 to submission and oral. The phase indicator tells you where you are and what to focus on this week. Everything below persists in your browser; export a backup from the transcript.</p>
+  <div id="phase-banner"></div>
+  <div class="grid cols2">
+    <div class="card"><h4>Phase plan</h4><div id="phase-list"></div></div>
+    <div class="card"><h4>Elective planner (choose 6 of 7)</h4><div id="elective-planner"></div><div id="elective-status"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row"><h4>2028 research milestones</h4><span class="mono" id="milestone-count"></span></div>
+    <div class="bar" style="margin:8px 0 14px"><i id="milestone-bar" style="width:0%"></i></div>
+    <div id="milestone-list"></div>
+  </div>
+  <div class="grid cols2" style="margin-top:16px">
+    <div class="card"><div class="row"><h4>Supervisor &amp; topic worksheet</h4><span class="mono hint" id="ws-count"></span></div><div id="worksheet"></div></div>
+    <div class="card"><div class="row"><h4>Thesis outline</h4><span class="mono hint" id="thesis-count"></span></div><div id="thesis-list"></div></div>
+  </div>
+  <div class="grid cols2" style="margin-top:16px">
+    <div class="card">
+      <div class="row"><h4>Literature tracker</h4><span class="mono hint" id="lit-count"></span></div>
+      <div class="lit-form">
+        <input id="lit-title" placeholder="Title (required)">
+        <input id="lit-authors" placeholder="Authors">
+        <input id="lit-year" placeholder="Year">
+        <input id="lit-venue" placeholder="Venue">
+        <select id="lit-status"><option>queued</option><option>reading</option><option>read</option><option>cited</option></select>
+        <input id="lit-notes" placeholder="Claim / method / limitation / relevance">
+        <button class="btn small" id="lit-add">Add paper</button>
+      </div>
+      <div id="lit-list"></div>
+    </div>
+    <div class="card">
+      <div class="row"><h4>Research log</h4><span class="mono hint" id="rlog-count"></span></div>
+      <textarea id="rlog-text" rows="3" placeholder="What did you do this week? Decisions, results, blockers, next steps."></textarea>
+      <button class="btn small" id="rlog-add" style="margin-top:8px">Add entry</button>
+      <div id="rlog-list" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div></section>
+
 <section id="timeline"><div class="wrap">
-  <h2><span class="n">03</span>2027 timeline and assessment countdown</h2>
+  <h2><span class="n">05</span>2027 timeline and assessment countdown</h2>
   <p class="sub">Teaching weeks as listed in the MLAI 2027 schedule plus the MML assessment calendar with live countdowns. Quizzes carry 70% of MML: protect them.</p>
   <div class="grid cols2">
     <div><h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Teaching blocks</h4><div id="timeline-list"></div></div>
@@ -267,25 +357,27 @@ pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius
 </div></section>
 
 <section id="modules"><div class="wrap">
-  <h2><span class="n">04</span>Modules</h2>
+  <h2><span class="n">06</span>Modules</h2>
   <p class="sub">Four core modules (15 cr), six of seven electives (10 cr), and a 60 cr research project. Prereq chains: PMR to Advanced PM; Monte Carlo to RL; Foundations of DL before DGM / CV / NLP.</p>
   <div class="grid cols3" id="module-grid"></div>
 </div></section>
 
 <section id="labs"><div class="wrap">
-  <h2><span class="n">05</span>3D lab gallery</h2>
+  <h2><span class="n">07</span>3D lab gallery</h2>
   <p class="sub">All arenas in one place, including explorations beyond the syllabus. Drag to orbit, scroll to zoom, use the sliders.</p>
   <div class="grid cols3" id="lab-grid"></div>
 </div></section>
 
 <section id="transcript"><div class="wrap">
-  <h2><span class="n">06</span>Marker and transcript</h2>
-  <p class="sub">Every graded attempt is recorded. Lesson checks are formative; the five quizzes and three assignments carry the real MML weights and compose your practice module mark. Coding assignments are automarked in full and listed separately. A certificate unlocks at mark 50+ with all lessons passed.</p>
+  <h2><span class="n">08</span>Marker and transcript</h2>
+  <p class="sub">Every graded attempt is recorded. Lesson checks are formative; the five quizzes and three assignments carry the real MML weights and compose your practice module mark. Coding assignments and master's-level class tests are listed separately, and research milestones track the 2028 project. A certificate unlocks at mark 50+ with all lessons passed.</p>
   <div class="kpis">
     <div class="kpi"><b id="tr-mark">0</b><s>weighted MML mark / 100</s></div>
-    <div class="kpi"><b id="tr-lessons">0/17</b><s>lessons passed</s></div>
+    <div class="kpi"><b id="tr-lessons">0/22</b><s>lessons passed</s></div>
     <div class="kpi"><b id="tr-mastered">0</b><s>lessons mastered</s></div>
     <div class="kpi"><b id="tr-coding">0/18</b><s>coding assignments passed</s></div>
+    <div class="kpi"><b id="tr-ct">0/8</b><s>class tests passed</s></div>
+    <div class="kpi"><b id="tr-research">0/10</b><s>research milestones</s></div>
   </div>
   <div class="grid cols2">
     <div><h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Lesson checks</h4><div id="tr-lessons-table"></div></div>
@@ -297,6 +389,10 @@ pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius
     <h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Coding assignments (automarked)</h4>
     <div id="tr-coding-table"></div>
   </div>
+  <div id="tr-ct-wrap">
+    <h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Class tests (master's level)</h4>
+    <div id="tr-ct-table"></div>
+  </div>
   <div id="certificate" style="display:none">
     <h3>CERTIFICATE OF COMPLETION</h3>
     <p class="hint">MLAI Studio - MSc MLAI preparation course</p>
@@ -304,11 +400,17 @@ pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius
     <p>has passed all lesson checks and achieved a weighted practice mark of <b class="mono" id="cert-mark"></b>/100.</p>
     <p class="mono" id="cert-date"></p>
   </div>
-  <div style="margin-top:16px"><button class="btn ghost" id="print-transcript">Print transcript</button></div>
+  <div class="progress-actions">
+    <button class="btn ghost" id="print-transcript">Print transcript</button>
+    <button class="btn" id="review-mistakes" disabled>Review mistakes (none yet)</button>
+    <button class="btn ghost" id="export-progress">Export progress (JSON)</button>
+    <button class="btn ghost" id="import-progress">Import progress</button>
+    <input type="file" id="import-file" accept=".json" style="display:none">
+  </div>
 </div></section>
 
 <section id="resources"><div class="wrap">
-  <h2><span class="n">07</span>Textbooks and references</h2>
+  <h2><span class="n">09</span>Textbooks and references</h2>
   <p class="sub">Official free copies are linked (personal copies stored locally where the licence permits). Paywalled or gated texts are link-only; nothing is redistributed. MML is the prescribed core text.</p>
   <div class="grid cols2" id="resource-list"></div>
 </div></section>
@@ -321,10 +423,13 @@ pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius
 <script src="js/data.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/labs.js"></script>
+<script src="js/class-tests.js"></script>
 <script src="js/coding.js"></script>
 <script src="js/solutions.js"></script>
 <script src="js/autograder.js"></script>
 <script src="js/app.js"></script>
 <script src="js/coding-ui.js"></script>
+<script src="js/class-tests-ui.js"></script>
+<script src="js/journey-ui.js"></script>
 </body>
 </html>

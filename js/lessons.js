@@ -307,5 +307,90 @@ MLAI.lessons = [
       { q: "GAN training is:", o: ["a minimax game", "MLE", "EM", "least squares"], a: 0, e: "Generator vs discriminator." },
       { q: "In GMM the latent variable is:", o: ["component identity", "the mean", "the pixel", "the label y"], a: 0, e: "Which component generated x." }
     ]
+  },
+  {
+    id: "advopt", mod: "mml", week: "W3+", title: "Convex Duality and KKT in Depth", ch: "MML Ch7 + Boyd", arena: "optim",
+    objectives: ["Construct Lagrangians and dual problems mechanically", "State weak/strong duality and Slater's condition precisely", "Apply KKT as necessary-and-sufficient conditions under convexity", "Read convergence rates off smoothness and strong convexity"],
+    terms: ["Lagrangian", "dual function", "weak duality", "Slater", "KKT", "complementary slackness", "condition number"],
+    notes: [
+      { h: "The big idea", html: "Constraints become <b>prices</b>. The Lagrangian L(x, lambda) = f(x) + sum lambda_i g_i(x) charges lambda_i per unit of constraint violation. Minimising over x gives the dual function theta(lambda) = inf_x L: a concave lower bound on the primal optimum for every lambda >= 0. Maximising the bound is the dual problem - always convex, even when the primal is not." },
+      { h: "Duality gap", html: "Weak duality: d* <= p*, always, from theta(lambda) <= L(x, lambda) <= f(x) at feasible points. Strong duality (zero gap) holds for convex problems under <b>Slater's condition</b>: some point satisfies every inequality strictly. Then KKT (stationarity, primal feasibility, dual feasibility, complementary slackness) is necessary AND sufficient - solving KKT solves the problem." },
+      { h: "Worked example", html: "min ||x||^2 s.t. Ax = b. L = x^T x + nu^T (Ax - b). Stationarity: 2x + A^T nu = 0, so x lies in row(A): x = A^T w. Feasibility: A A^T w = b. With full row rank, x* = A^T (A A^T)^{-1} b - the minimum-norm solution, a projection. Complementary slackness generalises this: inactive constraints carry zero price." },
+      { h: "Rates", html: "L-smooth convex: GD at step 1/L gives f(x_k) - f* <= L||x_0 - x*||^2/(2k) - O(1/k). Add mu-strong convexity: linear convergence (1 - mu/L)^k. The condition number kappa = L/mu is the single number controlling speed; preconditioning and momentum attack it. Non-smooth objectives (L1, hinge) use subgradients: 0 in the subdifferential is the optimality test." }
+    ],
+    quiz: [
+      { q: "The dual function is always:", o: ["concave", "convex", "linear", "discontinuous"], a: 0, e: "Pointwise infimum of affine functions of lambda." },
+      { q: "Strong duality for convex problems is guaranteed by:", o: ["Slater's condition", "bounded domain", "smooth f", "unique optimum"], a: 0, e: "Strict feasibility closes the gap." },
+      { q: "Complementary slackness says:", o: ["lambda_i g_i(x*) = 0", "all constraints active", "lambda = 0", "g(x*) = 0 always"], a: 0, e: "Slack constraints carry zero price." },
+      { q: "GD on mu-strongly convex, L-smooth f converges:", o: ["linearly, rate (1-mu/L)", "O(1/k)", "O(1/k^2)", "not at all"], a: 0, e: "Contraction per step; kappa = L/mu controls it." }
+    ]
+  },
+  {
+    id: "graph", mod: "pmr", week: "PMR+", title: "Graphical Models, d-Separation and Message Passing", ch: "PMR core", arena: "gmm",
+    objectives: ["Factorise joints along graph structure", "Read conditional independences via d-separation", "Derive sum-product on trees and its complexity", "Explain why loopy propagation is approximate"],
+    terms: ["Bayes net", "Markov random field", "d-separation", "collider", "sum-product", "factor graph", "Bethe free energy"],
+    notes: [
+      { h: "The big idea", html: "A graph is a <b>factorisation contract</b>: a directed model writes p(x) = prod p(x_i | parents(i)); an undirected model writes p(x) = (1/Z) prod cliques psi_C(x_C). Structure is not decoration - it is what makes inference tractable, turning K^N sums into local message passing." },
+      { h: "d-separation", html: "A path is blocked by a conditioning set Z if it contains a chain or fork whose middle node is in Z, or a <b>collider</b> whose middle node (and descendants) are NOT in Z. Blocked-all-paths => conditional independence. Colliders invert intuition: X -> Y <- Z makes X, Z independent marginally but dependent given Y (explaining away)." },
+      { h: "Sum-product", html: "On a tree, marginalise by passing messages: m_{i->j}(x_j) = sum_{x_i} psi(x_i, x_j) prod_{k in ne(i)\\j} m_{k->i}(x_i). Two passes (leaves to root and back) give every marginal exactly, in O(|E| K^2). Max-product replaces sum with max and yields MAP assignments - Viterbi is the chain case." },
+      { h: "Loops and limits", html: "With cycles, messages double-count evidence: loopy BP is a heuristic whose fixed points are stationary points of the Bethe free energy. When loops are strong, move to junction trees (exact, exponential in treewidth), variational methods, or MCMC. Choosing the inference tool by graph structure is the core PMR skill." }
+    ],
+    quiz: [
+      { q: "In X -> Y <- Z with X, Z independent:", o: ["X, Z become dependent given Y", "X, Z stay independent given Y", "X, Z are marginally dependent", "Y is a fork"], a: 0, e: "Conditioning on a collider opens the path." },
+      { q: "Sum-product on a tree is:", o: ["exact, O(|E| K^2)", "approximate", "O(K^N)", "MAP only"], a: 0, e: "Two message passes give all marginals." },
+      { q: "Loopy BP fixed points extremise:", o: ["the Bethe free energy", "the true free energy", "the ELBO exactly", "nothing"], a: 0, e: "Yedidia's result; no exactness guarantee." },
+      { q: "Max-product computes:", o: ["MAP assignments", "marginals", "the partition function", "means"], a: 0, e: "Replace sum by max; Viterbi is the chain case." }
+    ]
+  },
+  {
+    id: "dltheory", mod: "fodl", week: "FoDL+", title: "Why Deep Nets Train: init, gradients, landscapes", ch: "FoDL theory", arena: "neural",
+    objectives: ["Derive Xavier and He initialisation from variance propagation", "Quantify vanishing gradients through depth", "State universal approximation and its limits", "Explain BatchNorm, saddles and implicit regularisation"],
+    terms: ["variance propagation", "Xavier/He init", "vanishing gradient", "universal approximation", "BatchNorm", "saddle point", "implicit regularisation"],
+    notes: [
+      { h: "The big idea", html: "Training deep nets is a <b>signal-propagation</b> problem: activations and gradients must neither explode nor vanish across depth. For a layer with n_in inputs and weight variance v, activation variance multiplies by n_in v. Keeping it at 1 gives Xavier (v = 1/n_in); ReLU kills half the mass, so He doubles it (v = 2/n_in)." },
+      { h: "Gradients through depth", html: "Backprop multiplies Jacobians. Sigmoid derivatives peak at 1/4, so an L-layer chain can shrink gradients like (1/4)^L - exponential death. ReLU's derivative is 1 on the active half; residual connections add an identity path so gradients have a shortcut. These are structural fixes, not hyperparameter tricks." },
+      { h: "Capacity vs trainability", html: "Universal approximation: one wide hidden layer with non-polynomial activation is dense in C(K). It is existential - no bound on required width, no training guarantee. Depth provides efficient representations (compositional functions) that shallow nets need exponentially many units to match." },
+      { h: "Landscape and implicit bias", html: "In high dimensions, critical points are overwhelmingly saddles (all Hessian eigenvalues sharing a sign is exponentially unlikely); SGD noise escapes them. BatchNorm smooths the landscape and uses running statistics at test time. On separable data with logistic loss, GD's direction converges to the max-margin separator - the algorithm itself regularises." }
+    ],
+    quiz: [
+      { q: "He init uses Var = 2/n_in because ReLU:", o: ["halves activation variance", "doubles it", "is smooth", "saturates"], a: 0, e: "Half the mass is zeroed; compensate x2." },
+      { q: "Sigmoid chains shrink gradients like:", o: ["(1/4)^L", "L/4", "1/L", "4^L"], a: 0, e: "Max derivative 1/4 multiplies across depth." },
+      { q: "Universal approximation requires:", o: ["enough width, non-polynomial activation", "depth >= 10", "ReLU only", "convexity"], a: 0, e: "Width suffices in principle; depth buys efficiency." },
+      { q: "High-dimensional critical points are mostly:", o: ["saddles", "local minima", "global minima", "maxima"], a: 0, e: "Sign agreement of all Hessian eigenvalues is rare." }
+    ]
+  },
+  {
+    id: "genmodels", mod: "dgm", week: "DGM+", title: "Generative Model Objectives Compared", ch: "DGM core", arena: "neural",
+    objectives: ["Derive the VAE ELBO and the role of reparameterisation", "Compute the optimal GAN discriminator and the JS connection", "Write the diffusion forward marginal and flow likelihood", "Diagnose posterior collapse"],
+    terms: ["ELBO", "reparameterisation", "minimax", "JS divergence", "noise schedule", "change of variables", "posterior collapse"],
+    notes: [
+      { h: "The big idea", html: "Every generative family chooses a different tractable handle on log p(x). VAEs lower-bound it (ELBO = reconstruction - KL); GANs sidestep likelihood with a discrimination game; flows compute it exactly via invertible maps; autoregressive models factorise it exactly but sample sequentially; diffusion learns to reverse a fixed noising process." },
+      { h: "VAE mechanics", html: "log p(x) = ELBO + KL(q(z|x) || p(z|x)) >= ELBO. The reparameterisation z = mu + sigma eps makes the sample a differentiable function of the encoder outputs, so pathwise gradients train mu, sigma. Failure mode: <b>posterior collapse</b> - a strong decoder ignores z and the KL goes to zero; anneal the KL or weaken the decoder." },
+      { h: "GAN mechanics", html: "Pointwise maximisation of p_data log D + p_g log(1-D) gives D* = p_data/(p_data + p_g). Substituting D* into the minimax value yields 2 JS(p_data || p_g) - log 4: the generator matches the data distribution exactly at the saddle. JS gradients vanish on disjoint supports - hence Wasserstein and least-squares variants." },
+      { h: "Diffusion and flows", html: "Gaussian noising telescopes: q(x_t|x_0) = N(sqrt(alpha_bar_t) x_0, (1-alpha_bar_t) I), so training can sample any t and regress the noise eps. Flows use log p(x) = log p(z) + log|det dz/dx|; coupling layers make the Jacobian triangular so the determinant is a cheap product. Exact likelihood is the flow's selling point." }
+    ],
+    quiz: [
+      { q: "The VAE ELBO is:", o: ["reconstruction - KL(q||prior)", "reconstruction + KL", "the JS divergence", "-log D"], a: 0, e: "A lower bound on log p(x)." },
+      { q: "Optimal GAN discriminator:", o: ["p_data/(p_data+p_g)", "p_g/p_data", "1/2 always", "p_data p_g"], a: 0, e: "Pointwise maximisation of the value." },
+      { q: "Diffusion forward marginal:", o: ["N(sqrt(abar_t) x_0, (1-abar_t) I)", "N(x_0, tI)", "uniform", "mixture"], a: 0, e: "Composed Gaussian steps telescope." },
+      { q: "Posterior collapse means:", o: ["decoder ignores z, KL ~ 0", "encoder diverges", "prior collapses", "perfect reconstruction"], a: 0, e: "Fix with KL annealing / free bits." }
+    ]
+  },
+  {
+    id: "research", mod: "proj", week: "2028", title: "Research Methods: from question to thesis", ch: "60cr project", arena: "montecarlo",
+    objectives: ["Formulate a falsifiable research question with a measurable gap", "Design experiments with baselines, ablations and honest statistics", "Run a literature review that positions the contribution", "Structure and schedule a 60-credit thesis"],
+    terms: ["research question", "gap", "baseline", "ablation", "reproducibility", "thesis structure", "milestone"],
+    notes: [
+      { h: "The big idea", html: "A research project is a <b>claim plus evidence</b>. The claim must be specific enough to be wrong: not 'transformers for time series' but 'does sparse attention reduce forecast error on series with long seasonal lags, at equal compute?' The gap is what the literature has not established; the contribution is the smallest defensible increment." },
+      { h: "Experimental discipline", html: "Every result needs: a strong baseline (not a strawman), controlled comparisons (one change at a time - ablations), multiple seeds with variance reported, and a pre-declared metric. Fix the evaluation protocol before running experiments; tuning on the test set invalidates the claim. Log every run: config, seed, data version, commit hash. Reproducibility is part of the result." },
+      { h: "Literature review", html: "Read in three passes: survey (title/abstract/figures), structure (method + claims), critique (assumptions, evidence, gaps). Keep a structured log - one row per paper with the claim, method, limitation and relevance to your question. 30-50 well-chosen papers beat 200 unread. The review's job is to locate your question in the field, not to summarise everything." },
+      { h: "Thesis craft and schedule", html: "Standard structure: Introduction (question + contributions), Background, Method, Experiments, Discussion/limitations, Conclusion. Write from day one - the method chapter stabilises early and forces precision. For a part-time 60cr project (~600 hours): scope in Feb-Mar, proposal by April, baselines by June, main experiments July-August, analysis and writing September-October, supervisor draft October, submission November. Protect weekly writing blocks; a thesis is finished by revision, not by inspiration." }
+    ],
+    quiz: [
+      { q: "A strong research question is:", o: ["specific and falsifiable", "broad and impressive", "a technology name", "untestable"], a: 0, e: "It must be possible for the answer to be no." },
+      { q: "An ablation is:", o: ["removing one component to measure its contribution", "a bigger baseline", "a survey", "data cleaning"], a: 0, e: "One change at a time isolates cause." },
+      { q: "Tuning hyperparameters on the test set:", o: ["invalidates the generalisation claim", "is standard practice", "reduces variance", "improves reproducibility"], a: 0, e: "The test set must stay untouched until final evaluation." },
+      { q: "The literature review's purpose is to:", o: ["locate your question and its gap in the field", "summarise every paper", "replace experiments", "fill pages"], a: 0, e: "Positioning, not encyclopaedia." }
+    ]
   }
 ];
