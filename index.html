@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLAI 2027 - Interactive MSc Learning Studio</title>
+<meta name="description" content="Coursera-style interactive 3D course for the Stellenbosch MSc Machine Learning and Artificial Intelligence, 2027: lecture notes, immersive arenas, graded checks, 18 automarked coding assignments with in-browser Python execution, and a full marker.">
+<style>
+:root{
+  --bg:#05070d; --bg2:#0a0f1a; --panel:rgba(16,24,38,.72); --line:rgba(94,234,212,.16);
+  --cy:#22d3ee; --mg:#f472b6; --vi:#a78bfa; --gr:#34d399; --ye:#facc15;
+  --tx:#e6f1ff; --mut:#8ba3b8; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:hidden}
+#hero-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.5}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(1200px 600px at 80% -10%,rgba(34,211,238,.14),transparent 60%),
+  radial-gradient(900px 500px at 10% 110%,rgba(244,114,182,.12),transparent 60%),
+  linear-gradient(180deg,rgba(5,7,13,.2),rgba(5,7,13,.92))}
+body.no-webgl #hero-canvas{display:none}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(5,7,13,.78);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:60px}
+nav .brand{font-weight:800;letter-spacing:.06em;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;font-size:13.5px;font-weight:600}
+nav a:hover{color:var(--cy)}
+nav .sp{flex:1}
+header.hero{padding:80px 0 30px}
+header.hero h1{font-size:clamp(32px,5.4vw,60px);line-height:1.05;margin:0 0 14px;font-weight:900;letter-spacing:-.02em}
+header.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cy),var(--vi),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+header.hero p.lede{max-width:780px;color:var(--mut);font-size:17.5px}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;margin:24px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cy);border-radius:12px;padding:12px 18px}
+.kpi b{display:block;font-size:24px;font-family:var(--mono);color:var(--cy)}
+.kpi s{display:block;text-decoration:none;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+section{padding:52px 0;border-top:1px solid rgba(94,234,212,.08)}
+section h2{font-size:25px;margin:0 0 6px;font-weight:800}
+section h2 .n{color:var(--cy);font-family:var(--mono);margin-right:10px}
+section .sub{color:var(--mut);margin:0 0 22px;max-width:860px}
+.grid{display:grid;gap:16px}
+.grid.cols3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.grid.cols2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;backdrop-filter:blur(8px);transition:transform .18s,border-color .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.45);box-shadow:0 12px 40px rgba(34,211,238,.10)}
+.card h4{margin:10px 0 6px;font-size:16.5px}
+.card .desc{color:var(--mut);font-size:13.5px;margin:6px 0}
+.card .sub{color:var(--mut);font-size:12px;margin:2px 0}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--cy);background:rgba(34,211,238,.08)}
+.chip.core{color:var(--cy)} .chip.elective{color:var(--vi);border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.08)}
+.chip.project{color:var(--ye);border-color:rgba(250,204,21,.3);background:rgba(250,204,21,.08)}
+.chip.quiz{color:var(--mg);border-color:rgba(244,114,182,.3);background:rgba(244,114,182,.08)}
+.chip.assignment{color:var(--gr);border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.08)}
+.chip.free{color:var(--gr)} .chip.pay{color:var(--ye)} .chip.term{color:var(--vi);text-transform:none;letter-spacing:0}
+.wt{color:var(--mut);font-size:12px}
+.btn{cursor:pointer;border:1px solid rgba(34,211,238,.4);background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(167,139,250,.16));color:var(--tx);border-radius:10px;padding:9px 16px;font-weight:700;font-size:13.5px;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.25);transform:translateY(-1px)}
+.btn.small{padding:6px 12px;font-size:12px}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--mut)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.lab-card{text-align:left;cursor:pointer;font:inherit;color:inherit}
+.lab-card .go{color:var(--cy);font-size:12px}
+/* course player */
+.course{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+#syllabus{position:sticky;top:76px;max-height:calc(100vh - 100px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.syl-group{margin-bottom:14px}
+.syl-mod{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cy);margin:0 0 6px}
+.syl-lesson{display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--mut);background:transparent;border:1px solid transparent;border-radius:9px;padding:7px 8px;font-size:13px}
+.syl-lesson:hover{color:var(--tx);background:rgba(34,211,238,.06)}
+.syl-lesson.active{color:var(--tx);border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.10)}
+.syl-title{flex:1}
+.syl-pct{font-size:11px;color:var(--gr)}
+.tick{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--mut);flex:none}
+.tick.done{background:var(--gr);border-color:var(--gr)}
+.player{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;min-height:520px}
+.player-head h3{margin:0 0 4px;font-size:22px}
+.player-head .meta{color:var(--mut);font-size:12.5px;font-family:var(--mono)}
+.tabs{display:flex;gap:8px;margin:16px 0;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13.5px;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 16px}
+.tab.active{color:var(--bg);background:linear-gradient(90deg,var(--cy),var(--vi));border-color:transparent}
+.obj h5,.note-sec h5,.prac-intro h5{margin:0 0 6px;font-size:14px;color:var(--cy);letter-spacing:.04em;text-transform:uppercase}
+.obj ul{margin:0 0 14px;padding-left:20px;color:var(--tx);font-size:14.5px}
+.terms{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.note-sec{margin:0 0 16px;border-left:2px solid rgba(34,211,238,.3);padding-left:14px}
+.note-sec p{margin:0;color:var(--tx);font-size:15px}
+.note-sec b{color:var(--cy)}
+.note-cta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.player-nav{display:flex;justify-content:space-between;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.arena-hint{margin-top:10px}
+/* quiz + marker */
+.q-head{display:flex;justify-content:space-between;align-items:center}
+.q-text{font-size:18px;margin:12px 0}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{cursor:pointer;text-align:left;font:inherit;color:var(--tx);background:rgba(10,15,26,.7);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.opt:hover{border-color:rgba(34,211,238,.5)}
+.opt.right{border-color:var(--gr);background:rgba(52,211,153,.14)}
+.opt.wrong{border-color:var(--mg);background:rgba(244,114,182,.14)}
+.opt.dim{opacity:.45}
+.q-feed{font-size:14px;color:var(--mut);min-height:22px}
+.good{color:var(--gr)} .bad{color:var(--mg)} .mid{color:var(--ye)}
+.q-nav{margin-top:14px}
+.hint{color:var(--mut)}
+.marker .mk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.mk-score{text-align:right}
+.mk-score b{font-size:38px;display:block}
+.mk-status{font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+.mk-list{margin:14px 0;display:grid;gap:8px}
+.mk-row{display:flex;gap:10px;align-items:flex-start;background:rgba(10,15,26,.6);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mk-row.ok{border-left:3px solid var(--gr)} .mk-row.no{border-left:3px solid var(--mg)}
+.mk-n{color:var(--mut);font-size:12px;min-width:18px}
+.mk-body{flex:1}
+.mk-q{margin:0 0 4px;font-size:14px}
+.mk-a{margin:0 0 4px;font-size:11.5px;color:var(--mut)}
+.mk-e{margin:0;font-size:12.5px;color:var(--mut)}
+.mk-flag{font-size:16px}
+.mk-row.ok .mk-flag{color:var(--gr)} .mk-row.no .mk-flag{color:var(--mg)}
+/* timeline / transcript */
+.tl-row{display:flex;gap:14px;align-items:center;padding:10px 14px;border-left:3px solid var(--line);margin:6px 0;background:rgba(16,24,38,.4);border-radius:0 10px 10px 0}
+.tl-row.core{border-left-color:var(--cy)} .tl-row.elective{border-left-color:var(--vi)}
+.tl-row.break{border-left-color:var(--mut);opacity:.7} .tl-row.project{border-left-color:var(--ye)}
+.tl-row.note{border-left-color:transparent;opacity:.6}
+.tl-weeks{color:var(--cy);font-size:12px;min-width:130px}
+.tl-label{flex:1;font-size:14px}
+.tl-days{color:var(--mg);font-size:12px}
+.tr-row{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid rgba(94,234,212,.08);font-size:13.5px}
+.tr-id{color:var(--mut);min-width:44px;font-size:12px}
+.tr-title{flex:1}
+.tr-grade{min-width:48px;text-align:right}
+.tr-att{color:var(--mut);font-size:11.5px;min-width:70px;text-align:right}
+.tr-status{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--mut);min-width:90px;text-align:right}
+#sum-launch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#sum-stage{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+#certificate{margin-top:22px;border:2px solid var(--ye);border-radius:16px;padding:26px;text-align:center;background:linear-gradient(135deg,rgba(250,204,21,.08),rgba(34,211,238,.06))}
+#certificate h3{margin:0 0 6px;font-size:22px;color:var(--ye);letter-spacing:.06em}
+#certificate .cert-name{font-size:26px;font-weight:800;margin:8px 0}
+.bar{flex:1;height:8px;background:rgba(94,234,212,.1);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mg));border-radius:999px}
+.res .links{margin-top:10px;justify-content:flex-start}
+footer{padding:36px 0 60px;color:var(--mut);font-size:13px;border-top:1px solid rgba(94,234,212,.08)}
+/* lab overlay + arena */
+.lab-overlay{position:fixed;inset:0;z-index:60;background:rgba(3,5,10,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+.lab-panel{width:min(1100px,100%);max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid rgba(34,211,238,.3);border-radius:16px;padding:20px}
+.lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lab-head h3{margin:0 0 6px;font-size:20px}
+.lab-head .x{cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;font-size:20px;line-height:1;padding:4px 10px}
+.lab-blurb{color:var(--mut);font-size:14px;margin:8px 0 14px}
+.lab-body{display:grid;grid-template-columns:1fr 280px;gap:16px}
+.lab-canvas-wrap{position:relative;height:420px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(600px 300px at 50% 0%,rgba(34,211,238,.08),transparent)}
+.lab-canvas-wrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.lab-controls{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:4px}
+.ctl{display:grid;grid-template-columns:1fr;gap:2px;font-size:12px;color:var(--mut)}
+.ctl input{width:100%;accent-color:var(--cy)}
+.ctl b{color:var(--cy);font-family:var(--mono);font-size:11px}
+.lab-readout{margin-top:12px;color:var(--ye);font-size:13px;background:rgba(250,204,21,.06);border:1px solid rgba(250,204,21,.2);border-radius:10px;padding:10px 12px}
+/* coding studio */
+.coding-grid{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+#coding-side{position:sticky;top:76px;max-height:calc(100vh - 100px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+#upload-dock{border:2px dashed rgba(34,211,238,.4);border-radius:12px;padding:14px;text-align:center;cursor:pointer;margin-bottom:14px;background:rgba(34,211,238,.05);transition:background .15s,border-color .15s}
+#upload-dock.over,#upload-dock:hover{border-color:var(--cy);background:rgba(34,211,238,.12)}
+#upload-dock b{display:block;color:var(--cy);font-size:13.5px;margin-bottom:4px}
+#upload-dock .hint{font-size:11.5px}
+#upload-note{font-size:11.5px;color:var(--mut);margin-top:6px;word-break:break-word}
+#upload-target{width:100%;margin-top:8px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px}
+#upload-apply{margin-top:8px}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.code-editor{width:100%;min-height:340px;resize:vertical;background:rgba(5,8,15,.9);color:#d9f2ff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.5;tab-size:4;white-space:pre;overflow:auto}
+.code-editor:focus{outline:none;border-color:rgba(34,211,238,.5)}
+.code-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.spec-row{margin:4px 0;font-size:13.5px;color:var(--mut)}
+.spec-row code{color:var(--cy);font-size:12.5px}
+.err-box{background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.35);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--mg);white-space:pre-wrap;margin:10px 0;max-height:220px;overflow:auto}
+pre.stdout{background:rgba(5,8,15,.9);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;color:var(--mut);white-space:pre-wrap;max-height:300px;overflow:auto}
+.mk-pts{font-size:11px;color:var(--mut);min-width:44px;text-align:right}
+#tr-coding-wrap{margin-top:18px}
+@media(max-width:900px){.course{grid-template-columns:1fr}#syllabus{position:static;max-height:260px}.lab-body{grid-template-columns:1fr}.lab-canvas-wrap{height:300px}.lab-controls{max-height:200px}.coding-grid{grid-template-columns:1fr}#coding-side{position:static;max-height:340px}}
+@media print{nav,#hero-canvas,.tabs,.player-nav,#sum-launch,footer,.note-cta{display:none!important}body{background:#fff;color:#000}.card,.player,#syllabus{background:#fff;border-color:#ccc;color:#000}}
+</style>
+</head>
+<body>
+<canvas id="hero-canvas"></canvas>
+<nav><div class="wrap">
+  <span class="brand">MLAI&nbsp;STUDIO</span>
+  <a data-nav href="#course">Course</a>
+  <a data-nav href="#coding">Coding</a>
+  <a data-nav href="#timeline">Timeline</a>
+  <a data-nav href="#modules">Modules</a>
+  <a data-nav href="#labs">3D Labs</a>
+  <a data-nav href="#transcript">Marker</a>
+  <a data-nav href="#resources">Texts</a>
+  <span class="sp"></span>
+  <span class="mono" style="color:var(--mut);font-size:12px">SU <span id="year"></span></span>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <h1>Master the mathematics.<br><em>Learn it in three dimensions.</em></h1>
+  <p class="lede">A complete interactive course for the Stellenbosch MSc in Machine Learning and Artificial Intelligence. Every lesson pairs authored lecture notes with an immersive 3D arena and a graded check. A marker records every attempt and composes your transcript.</p>
+  <div class="kpis">
+    <div class="kpi"><b id="prog-ready">0%</b><s>readiness</s></div>
+    <div class="kpi"><b id="prog-lessons">0/17</b><s>lessons passed</s></div>
+    <div class="kpi"><b id="prog-mark">0</b><s>practice MML mark</s></div>
+    <div class="kpi"><b id="prog-labs">0/15</b><s>arenas explored</s></div>
+    <div class="kpi"><b id="prog-coding">0/18</b><s>coding assignments passed</s></div>
+  </div>
+  <div class="bar" style="height:10px;max-width:520px;margin-bottom:20px"><i id="prog-ready-bar" style="width:0%"></i></div>
+  <button class="btn" id="continue-btn">Continue learning</button>
+</div></header>
+
+<section id="course"><div class="wrap">
+  <h2><span class="n">01</span>Course player</h2>
+  <p class="sub">Pick a lesson from the syllabus. Read the notes, manipulate the 3D arena, then take the graded check. Pass at 60%, master at 80%. Progress ticks appear in the syllabus and feed your transcript.</p>
+  <div class="course">
+    <aside id="syllabus"></aside>
+    <div class="player">
+      <div class="player-head"><h3 id="lesson-title"></h3><div class="meta" id="lesson-meta"></div></div>
+      <div class="tabs">
+        <button class="tab active" data-tab="learn">Learn</button>
+        <button class="tab" data-tab="arena">3D Arena</button>
+        <button class="tab" data-tab="practice">Graded check</button>
+      </div>
+      <div id="pane-learn"></div>
+      <div id="pane-arena" style="display:none"><div id="arena-mount"></div></div>
+      <div id="pane-practice" style="display:none"></div>
+      <div class="player-nav"><button class="btn ghost" id="prev-lesson">&larr; Previous</button><button class="btn" id="next-lesson">Next &rarr;</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="coding"><div class="wrap">
+  <h2><span class="n">02</span>Coding studio and automarker</h2>
+  <p class="sub">18 graded coding assignments in three tracks: MML core computations, the Coursera-style ML Foundations progression (regression, logistic, neural nets, backprop, diagnostics, clustering, anomaly detection, recommenders), and elective labs. Write Python in the editor or drop a .py / .ipynb into the upload dock: the automarker executes it in your browser (Pyodide + NumPy, no server involved) and reports every test. Pass 60%, mastery 80%; reference solutions unlock after passing.</p>
+  <div class="coding-grid">
+    <aside id="coding-side">
+      <div id="upload-dock">
+        <b>Submit code</b>
+        <span class="hint">Drop a .py / .ipynb / .txt here or click to browse.<br>Auto-matched to the right assignment and graded.</span>
+        <div id="upload-note"></div>
+        <select id="upload-target" style="display:none"></select>
+        <button class="btn small" id="upload-apply" style="display:none">Grade against selection</button>
+      </div>
+      <input type="file" id="file-input" accept=".py,.pyw,.ipynb,.txt,.md" style="display:none">
+      <div id="coding-list"></div>
+    </aside>
+    <div class="player">
+      <div class="player-head"><h3 id="ca-title"></h3><div class="meta" id="ca-meta"></div></div>
+      <div class="tabs">
+        <button class="tab active" data-ctab="brief">Brief</button>
+        <button class="tab" data-ctab="code">Code &amp; submit</button>
+        <button class="tab" data-ctab="report">Automarker report</button>
+      </div>
+      <div id="pane-brief"></div>
+      <div id="pane-code" style="display:none"></div>
+      <div id="pane-report" style="display:none"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="timeline"><div class="wrap">
+  <h2><span class="n">03</span>2027 timeline and assessment countdown</h2>
+  <p class="sub">Teaching weeks as listed in the MLAI 2027 schedule plus the MML assessment calendar with live countdowns. Quizzes carry 70% of MML: protect them.</p>
+  <div class="grid cols2">
+    <div><h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Teaching blocks</h4><div id="timeline-list"></div></div>
+    <div><h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">MML assessments</h4><div id="assessment-list"></div></div>
+  </div>
+</div></section>
+
+<section id="modules"><div class="wrap">
+  <h2><span class="n">04</span>Modules</h2>
+  <p class="sub">Four core modules (15 cr), six of seven electives (10 cr), and a 60 cr research project. Prereq chains: PMR to Advanced PM; Monte Carlo to RL; Foundations of DL before DGM / CV / NLP.</p>
+  <div class="grid cols3" id="module-grid"></div>
+</div></section>
+
+<section id="labs"><div class="wrap">
+  <h2><span class="n">05</span>3D lab gallery</h2>
+  <p class="sub">All arenas in one place, including explorations beyond the syllabus. Drag to orbit, scroll to zoom, use the sliders.</p>
+  <div class="grid cols3" id="lab-grid"></div>
+</div></section>
+
+<section id="transcript"><div class="wrap">
+  <h2><span class="n">06</span>Marker and transcript</h2>
+  <p class="sub">Every graded attempt is recorded. Lesson checks are formative; the five quizzes and three assignments carry the real MML weights and compose your practice module mark. Coding assignments are automarked in full and listed separately. A certificate unlocks at mark 50+ with all lessons passed.</p>
+  <div class="kpis">
+    <div class="kpi"><b id="tr-mark">0</b><s>weighted MML mark / 100</s></div>
+    <div class="kpi"><b id="tr-lessons">0/17</b><s>lessons passed</s></div>
+    <div class="kpi"><b id="tr-mastered">0</b><s>lessons mastered</s></div>
+    <div class="kpi"><b id="tr-coding">0/18</b><s>coding assignments passed</s></div>
+  </div>
+  <div class="grid cols2">
+    <div><h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Lesson checks</h4><div id="tr-lessons-table"></div></div>
+    <div><h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Weighted assessments</h4><div id="tr-sum-table"></div>
+      <div id="sum-launch"></div><div id="sum-stage"><p class="hint">Launch a weighted assessment above to sit it here; the marker grades it and updates your transcript.</p></div>
+    </div>
+  </div>
+  <div id="tr-coding-wrap">
+    <h4 style="color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase">Coding assignments (automarked)</h4>
+    <div id="tr-coding-table"></div>
+  </div>
+  <div id="certificate" style="display:none">
+    <h3>CERTIFICATE OF COMPLETION</h3>
+    <p class="hint">MLAI Studio - MSc MLAI preparation course</p>
+    <div class="cert-name">Akhile Ngwenya</div>
+    <p>has passed all lesson checks and achieved a weighted practice mark of <b class="mono" id="cert-mark"></b>/100.</p>
+    <p class="mono" id="cert-date"></p>
+  </div>
+  <div style="margin-top:16px"><button class="btn ghost" id="print-transcript">Print transcript</button></div>
+</div></section>
+
+<section id="resources"><div class="wrap">
+  <h2><span class="n">07</span>Textbooks and references</h2>
+  <p class="sub">Official free copies are linked (personal copies stored locally where the licence permits). Paywalled or gated texts are link-only; nothing is redistributed. MML is the prescribed core text.</p>
+  <div class="grid cols2" id="resource-list"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>MLAI Studio - personal study companion for the Stellenbosch MSc (ML &amp; AI), 2027. Original lecture notes, arenas and practice items; textbook links point to official sources. Not an official university product. Deploy: push this <span class="mono">dist/</span> folder to GitHub Pages.</p>
+</div></footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/labs.js"></script>
+<script src="js/coding.js"></script>
+<script src="js/solutions.js"></script>
+<script src="js/autograder.js"></script>
+<script src="js/app.js"></script>
+<script src="js/coding-ui.js"></script>
+</body>
+</html>
